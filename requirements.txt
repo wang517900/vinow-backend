@@ -1,0 +1,27 @@
+# FastAPI + Pydantic v2
+fastapi==0.111.0
+uvicorn==0.29.0
+
+# Pydantic v2 系列
+pydantic==2.7.1
+pydantic-core==2.18.2
+pydantic-settings==2.2.1
+
+# Networking (必须用 0.24.1，否则冲突)
+httpx==0.24.1
+requests==2.32.2
+
+# Supabase（兼容 httpx==0.24.1）
+supabase==2.4.0
+
+# Auth
+python-multipart==0.0.9
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Tools
+python-dotenv==1.0.1
+pytest==8.2.0
+pandas==2.2.2
+numpy==1.26.4
+python-dateutil==2.9.0

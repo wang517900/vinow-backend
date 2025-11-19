@@ -71,14 +71,17 @@ class ProductVariant(BaseModel):
             return v.quantize(Decimal('0.01'))
         return v
     
-    @field_validator('sku')
+    @field_validator("sku")
     @classmethod
     def validate_sku(cls, v: str) -> str:
-        """验证SKU格式，只能包含字母、数字、下划线和连字符"""
-        if not re.match(r'^[A-Za-z0-9_-]+$', v):
-            raise ValueError('SKU只能包含字母、数字、下划线和连字符')
-        return v.upper()
-
+        """
+        SKU 只能包含：字母、数字、下划线、横杠
+        并且必须是完整匹配
+        """
+        pattern = r"^[A-Za-z0-9_-]+$"
+        if not re.fullmatch(pattern, v):
+            raise ValueError("SKU只能包含字母、数字、下划线和连字符")
+        return v
 class ProductCreate(BaseModel):
     """商品创建模型"""
     model_config = ConfigDict(str_strip_whitespace=True)  # 自动去除字符串首尾空格

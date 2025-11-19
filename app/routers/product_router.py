@@ -12,7 +12,7 @@ from app.models.product_models import (
     ProductListResponse, ProductSearchParams, BulkUpdateStatus,
     BulkStockUpdate, ProductType
 )
-from app.dependencies import get_supabase, get_current_user
+from app.dependencies import get_supabase_client, get_current_user
 
 # 创建路由实例
 router = APIRouter()
@@ -20,7 +20,7 @@ router = APIRouter()
 # 配置日志
 logger = logging.getLogger(__name__)
 
-def get_product_service(supabase=Depends(get_supabase)) -> ProductService:
+def get_product_service(supabase=Depends(get_supabase_client)) -> ProductService:
     """获取商品服务实例"""
     return ProductService(supabase)
 

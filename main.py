@@ -421,3 +421,68 @@ if __name__ == "__main__":
         log_level="info",
         access_log=True
     )
+
+
+
+    # app/main.py订单系统
+from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
+from app.api import orders, verification, dashboard
+from app.database import test_connection
+import logging
+
+# 配置日志
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# 创建FastAPI应用
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version=settings.VERSION,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json"
+)
+
+# 添加CORS中间件
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 包含API路由
+app.include_router(orders.router, prefix=settings.API_V1_STR, tags=["orders"])
+app.include_router(verification.router, prefix=settings.API_V1_STR, tags=["verification"])
+app.include_router(dashboard.router, prefix=settings.API_V1_STR, tags=["dashboard"])
+
+@app.on_event("startup")
+async def startup_event():
+    """应用启动事件"""
+    logger.info(f"启动 {settings.PROJECT_NAME} v{settings.VERSION}")
+    
+    # 测试数据库连接
+    if await test_connection():
+        logger.info("数据库连接正常")
+    else:
+        logger.error("数据库连接异常")
+
+@app.get("/")
+async def root():
+    """根路径"""
+    return {
+        "message": f"欢迎使用{settings.PROJECT_NAME}",
+        "version": settings.VERSION,
+        "docs_url": "/docs",
+        "health_check": "/health"
+    }
+
+@app.get("/health")
+async def health_check():
+    """健康检查"""
+    return {"status": "healthy", "service": settings.PROJECT_NAME}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

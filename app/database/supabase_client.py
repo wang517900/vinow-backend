@@ -6,6 +6,11 @@ print("Supabase KEY:", os.getenv("SUPABASE_SERVICE_KEY"))
 import os
 import logging
 from supabase import create_client, Client
+from supabase import create_client, Client
+from app.config import settings
+import logging
+
+logger = logging.getLogger(__name__)
 
 # 初始化日志
 logger = logging.getLogger(__name__)
@@ -32,8 +37,35 @@ def get_supabase() -> Client | None:
         return None
 
 
-# 在模块加载时创建全局客户端实例
-supabase = get_supabase()
+class SupabaseClient:
+    """Supabase客户端单例"""
+    
+    _instance: Client = None
+    
+    @classmethod
+    def get_client(cls) -> Client:
+        """获取Supabase客户端实例"""
+        if cls._instance is None:
+            try:
+                cls._instance = create_client(
+                    settings.SUPABASE_URL,
+                    settings.SUPABASE_KEY
+                )
+                logger.info("Supabase客户端初始化成功")
+            except Exception as e:
+                logger.error(f"Supabase客户端初始化失败: {e}")
+                raise
+        return cls._instance
 
-if not supabase:
-    logger.warning("⚠️ 未能创建 Supabase 客户端，后续数据库请求可能失败")
+# 创建全局客户端实例
+supabase: Client = SupabaseClient.get_client()
+
+async def test_connection():
+    """测试数据库连接"""
+    try:
+        result = supabase.table("orders").select("*").limit(1).execute()
+        logger.info("数据库连接测试成功")
+        return True
+    except Exception as e:
+        logger.error(f"数据库连接测试失败: {e}")
+        return False
